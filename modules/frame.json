@@ -6,7 +6,7 @@
     },
     {
       "targets": ["Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid"],
-      "styles": ["Margin=0,{{$TrayInFrame?$DockTopGap:0}},{{$TrayInFrame?TrayInFrameWidth:0}},{{$TrayInFrame?$DockBottomGap:0}}"]
+      "styles": ["Margin={{$TrayInFrame?6+$DockOffset:0}},{{$TrayInFrame?$DockTopGap:0}},{{$TrayInFrame?TrayInFrameWidth:0}},{{$TrayInFrame?$DockBottomGap:0}}"]
     }
   ]
 }
