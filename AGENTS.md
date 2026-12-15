@@ -6,7 +6,7 @@ Write code, comments, diagnostics and agent instructions in English. Use short c
 
 ## Rules
 
-Read the rules for the files you change.
+Read the rules for the files you change. Follow the [Git commit rules](.agents/rules/git.md) whenever you create, amend or rewrite commits.
 
 - [Theme and layout](.agents/rules/theme.md) covers `theme.json`, `tokens.json`, `modules/` and generated settings.
 - [PowerShell and recovery](.agents/rules/powershell.md) covers `scripts/`, `tests/`, registry access and backups.
