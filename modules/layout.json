@@ -2,6 +2,19 @@
   "rules": [
     {
       "targets": [
+        "Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid",
+        "StackPanel#SystemTrayFrameGrid",
+        "Grid#SystemTrayFrameGrid"
+      ],
+      "styles": [
+        "CornerRadius=$PanelRadius",
+        "BorderThickness=1",
+        "BorderBrush:=<SolidColorBrush Color=\"{ThemeResource SurfaceStrokeColorDefault}\" />",
+        "BackgroundSizing=OuterBorderEdge"
+      ]
+    },
+    {
+      "targets": [
         "StackPanel#SystemTrayFrameGrid",
         "Grid#SystemTrayFrameGrid"
       ],

@@ -45,6 +45,19 @@ function Compare-DockProfile($Actual, $Expected) {
     }
 }
 
+function Move-LegacyDockBackup([string]$LegacyPath, [string]$OriginalPath) {
+    if (![IO.File]::Exists($LegacyPath)) { return }
+    if (Test-Path -LiteralPath $OriginalPath) {
+        throw "Two active backups found. Compare $LegacyPath and $OriginalPath before continuing."
+    }
+
+    $saved = Get-Content -LiteralPath $LegacyPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-DockProfile $saved
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($OriginalPath))
+    # Keep exactly one active marker so a second uninstall cannot reuse an old backup.
+    [IO.File]::Move($LegacyPath, $OriginalPath)
+}
+
 function Save-DockProfile($Data, [string]$Path) {
     $temporary = "$Path.$([guid]::NewGuid().ToString('N')).tmp"
     try {

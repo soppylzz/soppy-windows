@@ -1,2 +1,12 @@
-/dist/
-/snapshots/local/
+# Personal backups
+/backups/
+/snapshots/
+*.reg
+/before-install.json
+/before-change-*.json
+/restored-*.json
+/failed-*.json
+
+# Windows Explorer
+[Dd]esktop.ini
+[Tt]humbs.db

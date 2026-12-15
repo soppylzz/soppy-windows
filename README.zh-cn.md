@@ -19,7 +19,7 @@
 
 ## 安装
 
-解压项目，在项目根目录（包含 `scripts` 和 `tokens.json` 的文件夹）打开 64 位 PowerShell。用日常登录的 Windows 账户执行以下命令，并确认管理员授权。
+克隆或下载仓库后，在根目录（包含 `scripts` 和 `tokens.json` 的文件夹）打开 64 位 PowerShell。用日常登录的 Windows 账户执行以下命令，并确认管理员授权。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
@@ -35,10 +35,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 ```
 
-脚本从 `%LOCALAPPDATA%\soppy-windows\before-install.json` 恢复首次安装前的任务栏样式和 Windows 对齐方式。Windhawk 和模组会保留。
+脚本从 `~/.soppy/windows/backups/before-install.json` 恢复首次安装前的任务栏样式和对齐方式。个人配置、Windhawk 和模组都会保留。
 
 ## 自定义
 
-在 [tokens.json](tokens.json) 中调整图标大小、间距、圆角和悬停透明度。重新执行安装命令即可应用，首次备份会一直保留到卸载。
+首次安装会将 `theme.json`、`tokens.json` 和 `modules/` 复制到 `~/.soppy/windows/`（即 `%USERPROFILE%\.soppy\windows`）。以后安装时直接读取这份配置，拉取仓库更新不会覆盖个人设置。
+
+在 `~/.soppy/windows/tokens.json` 中调整图标大小、间距、圆角和悬停透明度，再运行安装命令即可应用。
 
 项目代码采用 [MIT 许可证](LICENSE)。预览中的壁纸和应用图标归各自的创作者所有。

@@ -1,16 +1,17 @@
 #Requires -Version 5.1
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Json')]
 param(
-    [switch]$PassThru,
-    [switch]$Freeze
+    [Parameter(ParameterSetName = 'Profile')][switch]$PassThru,
+    [Parameter(ParameterSetName = 'Json')][ValidateNotNullOrEmpty()][string]$OutFile,
+    [ValidateNotNullOrEmpty()][string]$ConfigRoot = (Split-Path -Parent $PSScriptRoot)
 )
 
 $ErrorActionPreference = 'Stop'
 
-$projectRoot = Split-Path -Parent $PSScriptRoot
+$ConfigRoot = (Resolve-Path -LiteralPath $ConfigRoot).ProviderPath
 
 function Read-Config([string]$Name) {
-    Get-Content -LiteralPath "$projectRoot\$Name.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    Get-Content -LiteralPath "$ConfigRoot\$Name.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 
 $theme = Read-Config 'theme'
@@ -19,20 +20,12 @@ if ($theme.theme -ne 'DockLike' -or !$theme.modules -or $theme.taskbarAl -notin 
     throw 'Check theme.json for the DockLike preset, taskbar alignment and module list.'
 }
 $settings = [ordered]@{ theme = $theme.theme }
-$constants = [ordered]@{}
+$constants = $tokens.constants.PSObject.Properties
 $rules = @()
 
-foreach ($property in $tokens.constants.PSObject.Properties) {
-    $constants.Add($property.Name, $property.Value)
-}
 foreach ($name in $theme.modules) {
     $module = Read-Config $name
     if (!$module.rules) { throw "$name has no rules" }
-    if ($module.constants) {
-        foreach ($property in $module.constants.PSObject.Properties) {
-            $constants.Add($property.Name, $property.Value)
-        }
-    }
     foreach ($rule in $module.rules) {
         if (!$rule.targets -or !$rule.styles) { throw "Empty target or style in $name" }
         $styles = @()
@@ -57,7 +50,7 @@ for ($i = 0; $i -lt $rules.Count; $i++) {
         $seen.Add($Matches[1], $true)
         foreach ($ref in [regex]::Matches($style, '\$([A-Za-z0-9_]+)')) {
             $key = $ref.Groups[1].Value
-            if (!$constants.Contains($key) -and $key -ne 'TrayInFrame') {
+            if (!$constants[$key] -and $key -ne 'TrayInFrame') {
                 throw "Unknown Windhawk constant $key"
             }
         }
@@ -65,22 +58,22 @@ for ($i = 0; $i -lt $rules.Count; $i++) {
     }
 }
 $i = 0
-foreach ($key in $constants.Keys) {
-    $settings["styleConstants[$i]"] = "$key=$($constants[$key])"
+foreach ($constant in $constants) {
+    $settings["styleConstants[$i]"] = "$($constant.Name)=$($constant.Value)"
     $i++
 }
 
-$profileData = [ordered]@{
-    stylerVersion = $theme.stylerVersion
-    taskbarAl = $theme.taskbarAl
-    settings = [pscustomobject]$settings
+if ($PassThru) {
+    return [pscustomobject]@{
+        stylerVersion = $theme.stylerVersion
+        taskbarAl = $theme.taskbarAl
+        settings = [pscustomobject]$settings
+    }
 }
-if ($PassThru) { return [pscustomobject]$profileData }
 
-[IO.Directory]::CreateDirectory("$projectRoot\dist") | Out-Null
-[IO.File]::WriteAllText("$projectRoot\dist\settings.json", ($settings | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
-if ($Freeze) {
-    [IO.Directory]::CreateDirectory("$projectRoot\snapshots") | Out-Null
-    [IO.File]::WriteAllText("$projectRoot\snapshots\stable.json", ($profileData | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
-}
-"Built dist/settings.json ($($rules.Count) targets, $($constants.Count) constants)."
+$json = $settings | ConvertTo-Json -Depth 5
+if (!$OutFile) { return $json }
+
+$path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutFile)
+[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path))
+[IO.File]::WriteAllText($path, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))

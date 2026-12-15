@@ -5,10 +5,9 @@
   "modules": [
     "modules/typography",
     "modules/icons",
-    "modules/surface",
     "modules/layout",
     "modules/spacing",
     "modules/interaction",
-    "compatibility/windows-26h2"
+    "modules/frame"
   ]
 }

@@ -9,15 +9,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib\Profiles.ps1"
+. "$PSScriptRoot\lib\Configuration.ps1"
 if (![Environment]::Is64BitProcess) { throw 'Run a 64-bit PowerShell session.' }
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 if ($UserSid -and $UserSid -ne $identity.User.Value) { throw 'Use the same Windows account for elevation.' }
 
-$state = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'soppy-windows'
+$configDir = Join-Path $HOME '.soppy\windows'
+$state = Join-Path $configDir 'backups'
 $original = Join-Path $state 'before-install.json'
+$legacy = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'soppy-windows\before-install.json'
 $mod = 'SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler'
 $advanced = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-if ($Uninstall -and ![IO.File]::Exists($original)) {
+if ($Uninstall -and ![IO.File]::Exists($original) -and ![IO.File]::Exists($legacy)) {
     'No saved installation for this account. Nothing changed.'
     return
 }
@@ -27,13 +30,21 @@ if (!$installed.Version) {
 }
 if (!$Uninstall -and $installed.Disabled) { throw 'Enable Windows 11 Taskbar Styler in Windhawk first.' }
 
+if ($Snapshot) { $Snapshot = (Resolve-Path -LiteralPath $Snapshot).ProviderPath }
+if (!$Check) {
+    Move-LegacyDockBackup $legacy $original
+    if ($Snapshot -eq $legacy) { $Snapshot = $original }
+}
+
 if ($Uninstall) {
     $desired = Get-Content -LiteralPath $original -Raw -Encoding UTF8 | ConvertFrom-Json
 } elseif ($Snapshot) {
-    $Snapshot = (Resolve-Path -LiteralPath $Snapshot).ProviderPath
     $desired = Get-Content -LiteralPath $Snapshot -Raw -Encoding UTF8 | ConvertFrom-Json
 } else {
-    $desired = & "$PSScriptRoot\build.ps1" -PassThru
+    $source = Split-Path -Parent $PSScriptRoot
+    $configRoot = Initialize-DockConfig $source $configDir -Check:$Check
+    $desired = & "$PSScriptRoot\build.ps1" -ConfigRoot $configRoot -PassThru
+    "Using configuration in $configRoot."
 }
 Assert-DockProfile $desired
 if ($desired.stylerVersion -ne $installed.Version) {

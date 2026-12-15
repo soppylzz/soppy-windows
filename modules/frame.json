@@ -1,7 +1,4 @@
 {
-  "constants": {
-    "DockOffset": "(-6)"
-  },
   "rules": [
     {
       "targets": ["Taskbar.TaskbarFrame > Grid#RootGrid"],

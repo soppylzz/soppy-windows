@@ -19,7 +19,7 @@ A floating Windows 11 taskbar built on [DockLike](https://github.com/ramensoftwa
 
 ## Install
 
-Extract the ZIP and open 64-bit PowerShell in the project root (the folder containing `scripts` and `tokens.json`). Run this from your usual Windows account and accept the administrator prompt.
+Clone or download the repository, then open 64-bit PowerShell in its root (the folder containing `scripts` and `tokens.json`). Run this from your usual Windows account and accept the administrator prompt.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
@@ -35,10 +35,12 @@ Tested on Windows 11 26H2 with Taskbar Styler 1.11.2 at 100% and 150% scaling.
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 ```
 
-This restores your previous Taskbar Styler settings and Windows alignment from `%LOCALAPPDATA%\soppy-windows\before-install.json`. Windhawk and the mod stay installed.
+This restores your original taskbar settings and alignment from `~/.soppy/windows/backups/before-install.json`. Your configuration, Windhawk and the mod stay in place.
 
 ## Customize
 
-Edit [tokens.json](tokens.json) for icon size, spacing, corners and hover opacity. Run the install command again to apply your changes. Updates keep the first backup.
+The first install copies `theme.json`, `tokens.json` and `modules/` to `~/.soppy/windows/` (`%USERPROFILE%\.soppy\windows`). Later installs use this copy, so pulling changes from Git leaves your settings intact.
+
+Edit `~/.soppy/windows/tokens.json` for icon size, spacing, corners and hover opacity. Run the install command again to apply your changes.
 
 [MIT](LICENSE) covers the project code. The wallpaper and app icons in the preview belong to their respective creators.
