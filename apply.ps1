@@ -1,137 +1,82 @@
 #Requires -Version 5.1
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName = 'Apply')]
 param(
-    [switch]$Check,
-    [string]$Snapshot,
+    [Parameter(ParameterSetName = 'Apply')][switch]$Check,
+    [Parameter(ParameterSetName = 'Apply')][string]$Snapshot,
+    [Parameter(ParameterSetName = 'Uninstall')][switch]$Uninstall,
     [string]$UserSid
 )
 
 $ErrorActionPreference = 'Stop'
-if (![Environment]::Is64BitProcess) { throw 'Use 64-bit PowerShell.' }
+. "$PSScriptRoot\scripts\Profiles.ps1"
+if (![Environment]::Is64BitProcess) { throw 'Run a 64-bit PowerShell session.' }
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-if ($UserSid -and $UserSid -ne $identity.User.Value) { throw 'Elevation changed the Windows account.' }
+if ($UserSid -and $UserSid -ne $identity.User.Value) { throw 'Use the same Windows account for elevation.' }
 
+$state = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'soppy-windows'
+$original = Join-Path $state 'before-install.json'
 $mod = 'SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler'
 $advanced = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-$managed = '^(theme|styleConstants\[\d+\]|controlStyles\[\d+\]\.(target|styles\[\d+\]))$'
-$installed = Get-ItemProperty -LiteralPath "HKLM:\$mod"
-if ($installed.Disabled) { throw 'Enable Windows 11 Taskbar Styler in Windhawk first.' }
-
-function Read-LiveProfile {
-    $key = Get-Item -LiteralPath "HKLM:\$mod\Settings"
-    $values = [ordered]@{}
-    foreach ($name in $key.GetValueNames() | Sort-Object) {
-        if ($name -match $managed) { $values[$name] = $key.GetValue($name) }
-    }
-    [pscustomobject]@{
-        stylerVersion = $installed.Version
-        taskbarAl = (Get-Item -LiteralPath "HKCU:\$advanced").GetValue('TaskbarAl')
-        settings = [pscustomobject]$values
-    }
+if ($Uninstall -and ![IO.File]::Exists($original)) {
+    'No saved installation for this account. Nothing changed.'
+    return
 }
-
-function Compare-DockProfile($Actual, $Expected) {
-    if ($Actual.taskbarAl -ne $Expected.taskbarAl) { 'TaskbarAl' }
-    $names = @($Actual.settings.PSObject.Properties.Name) + @($Expected.settings.PSObject.Properties.Name)
-    foreach ($name in $names | Sort-Object -Unique) {
-        if ($Actual.settings.$name -cne $Expected.settings.$name) { $name }
-    }
+$installed = Get-ItemProperty -LiteralPath "HKLM:\$mod" -ErrorAction SilentlyContinue
+if (!$installed.Version) {
+    throw 'In Windhawk > Explore, install Windows 11 Taskbar Styler, then run the command again.'
 }
+if (!$Uninstall -and $installed.Disabled) { throw 'Enable Windows 11 Taskbar Styler in Windhawk first.' }
 
-function Set-DockProfile($Target) {
-    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$mod\Settings", $true)
-    try {
-        foreach ($item in $Target.settings.PSObject.Properties) {
-            if ($key.GetValue($item.Name) -cne $item.Value) {
-                $key.SetValue($item.Name, $item.Value, [Microsoft.Win32.RegistryValueKind]::String)
-            }
-        }
-        # Remove obsolete array tails only within this preset's managed keys.
-        foreach ($name in $key.GetValueNames()) {
-            if ($name -match $managed -and !$Target.settings.PSObject.Properties[$name]) {
-                $key.DeleteValue($name, $false)
-            }
-        }
-    } finally {
-        if ($key) { $key.Dispose() }
-    }
-
-    $current = (Get-Item -LiteralPath "HKCU:\$advanced").GetValue('TaskbarAl')
-    if ($current -ne $Target.taskbarAl) {
-        if ($null -eq $Target.taskbarAl) {
-            Remove-ItemProperty -LiteralPath "HKCU:\$advanced" -Name TaskbarAl
-        } else {
-            Set-ItemProperty -LiteralPath "HKCU:\$advanced" -Name TaskbarAl -Type DWord -Value $Target.taskbarAl
-        }
-        if (!('DockSettingsChange' -as [type])) {
-            Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class DockSettingsChange {
-    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
-    public static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint msg, IntPtr wParam,
-        string lParam, uint flags, uint timeout, out IntPtr result);
-}
-'@
-        }
-        $result = [IntPtr]::Zero
-        [void][DockSettingsChange]::SendMessageTimeout([IntPtr]0xffff, 0x1a, [IntPtr]::Zero, 'TraySettings', 2, 300, [ref]$result)
-    }
-
-    $diff = Compare-DockProfile (Read-LiveProfile) $Target
-    if ($diff) { throw "Verification failed for $diff" }
-    $stamp = [int][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-    if ($stamp -eq (Get-Item -LiteralPath "HKLM:\$mod").GetValue('SettingsChangeTime')) { $stamp++ }
-    Set-ItemProperty -LiteralPath "HKLM:\$mod" -Name SettingsChangeTime -Type DWord -Value $stamp
-}
-
-if ($Snapshot) {
+if ($Uninstall) {
+    $desired = Get-Content -LiteralPath $original -Raw -Encoding UTF8 | ConvertFrom-Json
+} elseif ($Snapshot) {
     $Snapshot = (Resolve-Path -LiteralPath $Snapshot).ProviderPath
     $desired = Get-Content -LiteralPath $Snapshot -Raw -Encoding UTF8 | ConvertFrom-Json
 } else {
     $desired = & "$PSScriptRoot\build.ps1" -PassThru
 }
-if ($desired.taskbarAl -notin @($null, 0, 1) -or !$desired.PSObject.Properties['taskbarAl'] -or
-    !$desired.settings.PSObject.Properties['theme']) { throw 'Invalid DockLike profile.' }
-foreach ($item in $desired.settings.PSObject.Properties) {
-    if ($item.Name -notmatch $managed -or $item.Value -isnot [string]) { throw "Invalid setting $($item.Name)" }
-}
+Assert-DockProfile $desired
 if ($desired.stylerVersion -ne $installed.Version) {
-    Write-Warning "Tested with Styler $($desired.stylerVersion). Installed version is $($installed.Version)."
+    Write-Warning "Profile for Taskbar Styler $($desired.stylerVersion). Installed: $($installed.Version)."
 }
-$changes = @(Compare-DockProfile (Read-LiveProfile) $desired)
-if (!$changes.Count) { 'DockLike matches the live configuration.'; return }
-if ($Check) { throw "$($changes.Count) differences. First keys: $($changes | Select-Object -First 5)" }
+function Get-DesktopProfile {
+    $modKey = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($mod)
+    $explorerKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($advanced)
+    try { Read-DockProfile $modKey $explorerKey }
+    finally {
+        if ($modKey) { $modKey.Dispose() }
+        if ($explorerKey) { $explorerKey.Dispose() }
+    }
+}
+
+$changes = @(Compare-DockProfile (Get-DesktopProfile) $desired)
+if (!$changes.Count -and !$Uninstall) { 'The taskbar already matches this profile.'; return }
+if ($Check) { throw "$($changes.Count) registry differences. First keys: $($changes | Select-Object -First 5)" }
 
 $principal = [Security.Principal.WindowsPrincipal]::new($identity)
 if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    $arguments = '-NoProfile -NonInteractive -File "{0}" -UserSid {1}' -f $PSCommandPath, $identity.User.Value
+    $arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -UserSid {1}' -f $PSCommandPath, $identity.User.Value
+    if ($Uninstall) { $arguments += ' -Uninstall' }
     if ($Snapshot) { $arguments += ' -Snapshot "{0}"' -f $Snapshot }
-    $job = Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -WindowStyle Hidden -ArgumentList $arguments -Wait -PassThru
-    if ($job.ExitCode -ne 0) { throw 'Apply failed. Run in an elevated PowerShell window for details.' }
-    if (Compare-DockProfile (Read-LiveProfile) $desired) { throw 'Live configuration differs after elevation.' }
-    'Applied and verified. Backups are in snapshots\local.'
-    return
-}
-
-$mutex = [Threading.Mutex]::new($false, 'Global\Windhawk-DockLike-Settings')
-$locked = $false
-try {
-    $locked = $mutex.WaitOne(0)
-    if (!$locked) { throw 'Another DockLike update is in progress.' }
-    $before = Read-LiveProfile
-    $folder = "$PSScriptRoot\snapshots\local"
-    [IO.Directory]::CreateDirectory($folder) | Out-Null
-    $backup = Join-Path $folder ('before-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '.json')
-    [IO.File]::WriteAllText($backup, ($before | ConvertTo-Json -Depth 5))
+    $shell = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+    $job = Start-Process $shell -Verb RunAs -WindowStyle Hidden -ArgumentList $arguments -Wait -PassThru
+    if ($job.ExitCode -ne 0) { throw 'Update failed. Run from an elevated PowerShell session to see the error.' }
+    if (Compare-DockProfile (Get-DesktopProfile) $desired) { throw 'Profile changed during elevation.' }
+} else {
+    $mutex = [Threading.Mutex]::new($false, 'Global\Windhawk-DockLike-Settings')
+    $locked = $false
     try {
-        Set-DockProfile $desired
-    } catch {
-        Set-DockProfile $before
-        throw
+        $locked = $mutex.WaitOne(0)
+        if (!$locked) { throw 'Another taskbar update is running.' }
+        $modKey = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($mod, $true)
+        $explorerKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($advanced)
+        Invoke-DockChange $modKey $explorerKey $state $desired -Uninstall:$Uninstall
+    } finally {
+        if ($modKey) { $modKey.Dispose() }
+        if ($explorerKey) { $explorerKey.Dispose() }
+        if ($locked) { $mutex.ReleaseMutex() }
+        $mutex.Dispose()
     }
-    "Applied and verified. Backup: $backup"
-} finally {
-    if ($locked) { $mutex.ReleaseMutex() }
-    $mutex.Dispose()
 }
+if ($Uninstall) { 'Restored the taskbar settings saved before installation.' }
+else { "Applied and verified. Original settings: $original" }

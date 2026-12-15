@@ -1,0 +1,44 @@
+<h1 align="center"><img width="60%" src="./assets/wordmark.svg" alt="soppy-windows"/></h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows_11-0078D4" alt="Windows 11" />
+  <a href="https://windhawk.net/mods/windows-11-taskbar-styler"><img src="https://img.shields.io/badge/Windhawk-Taskbar_Styler-1759a8" alt="Windhawk Taskbar Styler" /></a>
+</p>
+
+<div align="center">
+
+[English](README.md) | [简体中文](README.zh-cn.md)
+
+</div>
+
+基于 [DockLike](https://github.com/ramensoftware/windows-11-taskbar-styling-guide/tree/main/Themes/DockLike) 的 Windows 11 悬浮任务栏。打开或关闭应用时，Dock 和状态栏一起居中，开始菜单也从屏幕中央弹出。
+
+## 预览
+
+![蓝色暮光桌面下方，应用栏和状态栏并排居中](assets/desktop.png)
+
+## 安装
+
+解压项目，在 `install.ps1` 所在目录打开 64 位 PowerShell。用日常登录的 Windows 账户执行以下命令，并确认管理员授权。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+新电脑上，脚本会通过 WinGet 安装 [Windhawk](https://windhawk.net/)。在 **Windhawk → 浏览** 中安装并启用 [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler)，再运行一次上面的命令。
+
+已在 Windows 11 26H2、Taskbar Styler 1.11.2 和 100%、150% 缩放下测试。
+
+## 卸载
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+脚本从 `%LOCALAPPDATA%\soppy-windows\before-install.json` 恢复首次安装前的任务栏样式和 Windows 对齐方式。Windhawk 和模组会保留。
+
+## 自定义
+
+在 [tokens.json](tokens.json) 中调整图标大小、间距、圆角和悬停透明度。重新执行安装命令即可应用，首次备份会一直保留到卸载。
+
+项目代码采用 [MIT 许可证](LICENSE)。预览中的壁纸和应用图标归各自的创作者所有。
