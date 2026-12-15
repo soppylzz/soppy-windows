@@ -35,12 +35,16 @@ for ($i = 0; $constant = $settings.("styleConstants[$i]"); $i++) {
     $consumed++
 }
 Assert-True ($consumed -eq @($settings.PSObject.Properties).Count) 'Gap in generated settings'
-Assert-True ($constants.DockOffset -ceq '(-6)') 'DockLike offset changed'
-Assert-True ($rules['Taskbar.TaskbarFrame|HorizontalAlignment'] -eq 'Center') 'Dock is off center'
+# Explorer anchors jump lists to the left edge even when the frame is visually centered.
+Assert-True ($constants.DockOffset -ceq '(max((DockContainerWidth-DockRepeaterWidth)/2,0)-6)') 'Unexpected button offset'
+Assert-True ($rules['Taskbar.TaskbarFrame|HorizontalAlignment'] -ceq '{{$TrayInFrame?`Left`:`Center`}}') 'Jump list origin moved'
+Assert-True ($rules['Taskbar.TaskbarFrame|Margin'] -ceq '0') 'Extra frame offset'
+Assert-True ($rules['Taskbar.TaskbarFrame|MinWidth'] -ceq '{{$TrayInFrame?DockRepeaterWidth+6+$DockOffset:skip()}}') 'Frame clips the shifted tray'
 Assert-True ($rules['SystemTray.SystemTrayFrame|HorizontalAlignment'] -eq 'Left') 'Tray is detached'
 $frame = 'Taskbar.TaskbarFrame > Grid#RootGrid'
 Assert-True ($rules["$frame|Padding"] -ceq '0') 'Unexpected frame padding'
 $margin = $rules["$frame > Taskbar.TaskbarBackground > Grid|Margin"]
+Assert-True ($margin -and $margin.StartsWith('{{$TrayInFrame?6+$DockOffset:0}},')) 'Background detached from buttons'
 Assert-True ($margin -and $margin.Contains('{{$TrayInFrame?TrayInFrameWidth:0}}')) 'Missing dynamic tray width'
 $dock = 'Grid#IconPanel@CommonStates > Border#BackgroundElement'
 $tray = 'SystemTray.OmniButton > Grid@CommonStates > Border#BackgroundBorder'
@@ -52,7 +56,7 @@ foreach ($selector in $dock, $tray) {
     Assert-True ($rules["$selector|Opacity"] -ceq '0') 'Missing hover fallback'
     Assert-True ($rules["$selector|BackgroundTransition"] -ceq '<BrushTransition Duration="0:0:0" />') 'Hover exit can flash'
 }
-'PASS: consecutive settings, centered dock and Start, tray width and hover behavior.'
+'PASS: consecutive settings, jump list anchor rules, centered Start, tray width and hover states.'
 
 # Exercise real registry types in a unique temporary test key. No Explorer notification.
 function Send-TraySettingsChanged {}

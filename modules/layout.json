@@ -24,7 +24,8 @@
       "targets": ["Taskbar.TaskbarFrame"],
       "styles": [
         "Margin=0",
-        "HorizontalAlignment=Center"
+        "HorizontalAlignment={{$TrayInFrame?`Left`:`Center`}}",
+        "MinWidth={{$TrayInFrame?DockRepeaterWidth+6+$DockOffset:skip()}}"
       ]
     },
     {
