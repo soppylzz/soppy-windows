@@ -1,0 +1,14 @@
+{
+  "theme": "DockLike",
+  "taskbarAl": 1,
+  "stylerVersion": "1.11.2",
+  "modules": [
+    "modules/typography",
+    "modules/icons",
+    "modules/surface",
+    "modules/layout",
+    "modules/spacing",
+    "modules/interaction",
+    "compatibility/windows-26h2"
+  ]
+}

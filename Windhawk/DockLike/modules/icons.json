@@ -1,0 +1,27 @@
+{
+  "rules": [
+    {
+      "targets": [
+        "Grid#IconPanel@CommonStates > Image#Icon",
+        "Taskbar.TaskListLabeledButtonPanel#IconPanel@CommonStates > Image#Icon"
+      ],
+      "styles": [
+        "Width=${IconSize}",
+        "Height=${IconSize}",
+        "Stretch=Uniform"
+      ]
+    },
+    {
+      "targets": [
+        "Grid#IconPanel",
+        "Taskbar.TaskListLabeledButtonPanel#IconPanel",
+        "Taskbar.TaskListButtonPanel#ExperienceToggleButtonRootPanel"
+      ],
+      "styles": [
+        "MinHeight=${PanelHeight}",
+        "Height=${PanelHeight}",
+        "RenderTransform:=<TranslateTransform Y=\"${IconShiftY}\" />"
+      ]
+    }
+  ]
+}

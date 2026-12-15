@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "targets": [
+        "TextBlock#TimeInnerTextBlock",
+        "TextBlock#DateInnerTextBlock",
+        "TextBlock#LabelControl",
+        "TextBlock#SearchBoxTextBlock"
+      ],
+      "styles": ["FontFamily=${FontFamily}"]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "rules": [
+    {
+      "targets": [
+        "StackPanel#SystemTrayFrameGrid",
+        "Grid#SystemTrayFrameGrid"
+      ],
+      "styles": ["Margin=${TrayInset},$DockTopGap,${TrayInset},$DockBottomGap"]
+    },
+    {
+      "targets": ["Taskbar.TaskbarFrame"],
+      "styles": [
+        "Margin=0",
+        "HorizontalAlignment=Center"
+      ]
+    },
+    {
+      "targets": ["SystemTray.SystemTrayFrame"],
+      "styles": [
+        "HorizontalAlignment=Left",
+        "Margin=${TrayInset},0,-${TrayInset},0"
+      ]
+    }
+  ]
+}

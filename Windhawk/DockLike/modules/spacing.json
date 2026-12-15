@@ -1,0 +1,20 @@
+{
+  "rules": [
+    {
+      "targets": [
+        "SystemTray.OmniButton",
+        "SystemTray.NotifyIconView",
+        "SystemTray.ChevronIconView"
+      ],
+      "styles": ["Padding=$ButtonPadding"]
+    },
+    {
+      "targets": [
+        "Taskbar.TaskListButton",
+        "Taskbar.ExperienceToggleButton",
+        "SearchUx.SearchUI.SearchIconButton"
+      ],
+      "styles": ["Padding=${DockPadding}"]
+    }
+  ]
+}

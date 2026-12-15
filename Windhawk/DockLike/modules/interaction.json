@@ -1,0 +1,57 @@
+{
+  "common": [
+    "CornerRadius=$HoverRadius",
+    "Margin=$HoverMargin",
+    "Height=${HoverHeight}",
+    "VerticalAlignment=Center",
+    "BorderThickness=0",
+    "BackgroundTransition:=<BrushTransition Duration=\"0:0:0\" />",
+    "Background:=$DownBrush",
+    "Opacity=0",
+    "Opacity@PointerOver=${HoverOpacity}",
+    "Opacity@Pressed=1",
+    "Opacity@CheckedPointerOver=${HoverOpacity}",
+    "Opacity@CheckedPressed=1"
+  ],
+  "rules": [
+    {
+      "targets": [
+        "Grid#IconPanel@CommonStates > Border#BackgroundElement",
+        "Taskbar.TaskListLabeledButtonPanel#IconPanel@CommonStates > Border#BackgroundElement",
+        "Taskbar.TaskListButtonPanel#ExperienceToggleButtonRootPanel@CommonStates > Grid > Border#BackgroundElement",
+        "Taskbar.TaskListButtonPanel#ExperienceToggleButtonRootPanel@CommonStates > Border#BackgroundElement",
+        "SearchUx.SearchUI.SearchButtonRootGrid@CommonStates > Grid > Border#BackgroundElement",
+        "SearchUx.SearchUI.SearchButtonRootGrid@CommonStates > Border#BackgroundElement"
+      ],
+      "styles": [
+        "Opacity@ActivePointerOver=${HoverOpacity}",
+        "Opacity@ActivePressed=1",
+        "Opacity@InactivePointerOver=${HoverOpacity}",
+        "Opacity@InactivePressed=1",
+        "Opacity@MultiWindowPointerOver=${HoverOpacity}",
+        "Opacity@MultiWindowPressed=1",
+        "Opacity@RequestingAttentionPointerOver=${HoverOpacity}",
+        "Opacity@RequestingAttentionPressed=1",
+        "Opacity@RequestingAttentionMultiPointerOver=${HoverOpacity}",
+        "Opacity@RequestingAttentionMultiPressed=1",
+        "Opacity@ActiveNormal=${ActiveOpacity}",
+        "Opacity@MultiWindowActive=${ActiveOpacity}",
+        "Opacity@RequestingAttention=${HoverOpacity}",
+        "Opacity@RequestingAttentionMulti=${HoverOpacity}",
+        "MinHeight=${HoverHeight}"
+      ]
+    },
+    {
+      "targets": [
+        "SystemTray.OmniButton > Grid@CommonStates > Border#BackgroundBorder",
+        "SystemTray.NotifyIconView > Grid#ContainerGrid@ > Border#BackgroundBorder",
+        "SystemTray.IconView > Grid#ContainerGrid@ > Border#BackgroundBorder",
+        "SystemTray.ChevronIconView > Grid#ContainerGrid@ > Border#BackgroundBorder"
+      ],
+      "styles": [
+        "Opacity@Checked=${HoverOpacity}",
+        "Opacity@CheckedNormal=${HoverOpacity}"
+      ]
+    }
+  ]
+}
