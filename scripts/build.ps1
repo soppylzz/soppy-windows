@@ -7,8 +7,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+$projectRoot = Split-Path -Parent $PSScriptRoot
+
 function Read-Config([string]$Name) {
-    Get-Content -LiteralPath "$PSScriptRoot\$Name.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    Get-Content -LiteralPath "$projectRoot\$Name.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 
 $theme = Read-Config 'theme'
@@ -75,10 +77,10 @@ $profileData = [ordered]@{
 }
 if ($PassThru) { return [pscustomobject]$profileData }
 
-[IO.Directory]::CreateDirectory("$PSScriptRoot\dist") | Out-Null
-[IO.File]::WriteAllText("$PSScriptRoot\dist\settings.json", ($settings | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
+[IO.Directory]::CreateDirectory("$projectRoot\dist") | Out-Null
+[IO.File]::WriteAllText("$projectRoot\dist\settings.json", ($settings | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
 if ($Freeze) {
-    [IO.Directory]::CreateDirectory("$PSScriptRoot\snapshots") | Out-Null
-    [IO.File]::WriteAllText("$PSScriptRoot\snapshots\stable.json", ($profileData | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
+    [IO.Directory]::CreateDirectory("$projectRoot\snapshots") | Out-Null
+    [IO.File]::WriteAllText("$projectRoot\snapshots\stable.json", ($profileData | ConvertTo-Json -Depth 5) + [Environment]::NewLine)
 }
 "Built dist/settings.json ($($rules.Count) targets, $($constants.Count) constants)."

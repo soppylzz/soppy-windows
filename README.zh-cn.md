@@ -19,10 +19,10 @@
 
 ## 安装
 
-解压项目，在 `install.ps1` 所在目录打开 64 位 PowerShell。用日常登录的 Windows 账户执行以下命令，并确认管理员授权。
+解压项目，在项目根目录（包含 `scripts` 和 `tokens.json` 的文件夹）打开 64 位 PowerShell。用日常登录的 Windows 账户执行以下命令，并确认管理员授权。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
 
 新电脑上，脚本会通过 WinGet 安装 [Windhawk](https://windhawk.net/)。在 **Windhawk → 浏览** 中安装并启用 [Windows 11 Taskbar Styler](https://windhawk.net/mods/windows-11-taskbar-styler)，再运行一次上面的命令。
@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ## 卸载
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 ```
 
 脚本从 `%LOCALAPPDATA%\soppy-windows\before-install.json` 恢复首次安装前的任务栏样式和 Windows 对齐方式。Windhawk 和模组会保留。

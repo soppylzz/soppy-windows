@@ -4,10 +4,12 @@
 
 This repository contains one Windows 11 taskbar preset for the standard, registry-backed installation of Windhawk. The release must work from an extracted ZIP with no Git checkout, package manager for scripts, or build step. WinGet can install Windhawk. Users install and enable Windows 11 Taskbar Styler in Windhawk.
 
-- `install.ps1` handles prerequisites. `uninstall.ps1` restores the first backup for this Windows account. Keep both entry points runnable from any working directory.
-- `apply.ps1` owns elevation, account checks and serialization. `scripts/Profiles.ps1` reads, compares, writes and verifies settings.
+Keep runnable commands in `scripts/`, shared functions in `scripts/lib/` and test entry points in `tests/`. Resolve configuration, snapshots and build output from the repository root.
+
+- `scripts/install.ps1` handles prerequisites. `scripts/uninstall.ps1` restores the first backup for this Windows account. Keep both entry points runnable from any working directory.
+- `scripts/apply.ps1` owns elevation, account checks and serialization. `scripts/lib/Profiles.ps1` reads, compares, writes and verifies settings.
 - `theme.json` sets the base theme, alignment and module order. `tokens.json` owns reusable values. Put selectors in `modules/` and Windows build workarounds in `compatibility/`.
-- `build.ps1` generates flat keys in `dist/settings.json`. Install builds in memory. `restore.ps1` applies a preset snapshot. Uninstall uses the machine's saved configuration, which may have no theme at all.
+- `scripts/build.ps1` generates flat keys in `dist/settings.json`. Install builds in memory. `scripts/restore.ps1` applies a preset snapshot. Uninstall uses the machine's saved configuration, which may have no theme at all.
 
 ## PowerShell and configuration
 
@@ -30,14 +32,14 @@ Tests must never install software, request administrator rights or touch the rea
 From the project root, run:
 
 ```powershell
-.\build.ps1
+.\scripts\build.ps1
 .\tests\run.ps1
 powershell.exe -NoProfile -File .\tests\run.ps1
 ```
 
-The tests compare generated rules by selector and property against the original v1.0 snapshot, allowing only the documented inherited defaults. When intentionally changing the design, inspect the semantic diff and revise the expectations. Preserve historical snapshots in Git. Use `build.ps1 -Freeze` only for an approved new baseline.
+The tests compare generated rules by selector and property against the original v1.0 snapshot, allowing only the documented inherited defaults. When intentionally changing the design, inspect the semantic diff and revise the expectations. Preserve historical snapshots in Git. Use `.\scripts\build.ps1 -Freeze` only for an approved new baseline.
 
-On a configured desktop use `.\install.ps1 -Check` to compare the installed modular profile. For layout changes, check both 100% and 150% scaling, add and remove one app, check tray clipping, hover and leave, then open Start on each screen. Record which builds and displays were actually tested.
+On a configured desktop use `.\scripts\install.ps1 -Check` to compare the installed modular profile. For layout changes, check both 100% and 150% scaling, add and remove one app, check tray clipping, hover and leave, then open Start on each screen. Record which builds and displays were actually tested.
 
 ## Documentation and release
 

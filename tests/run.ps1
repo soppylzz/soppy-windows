@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-. "$root\scripts\Profiles.ps1"
+. "$root\scripts\lib\Profiles.ps1"
 
 function Assert-True([bool]$Condition, [string]$Message) {
     if (!$Condition) { throw $Message }
@@ -21,7 +21,7 @@ function Get-RuleMap($Data) {
     return $map
 }
 
-$profileData = & "$root\build.ps1" -PassThru
+$profileData = & "$root\scripts\build.ps1" -PassThru
 Assert-DockProfile $profileData
 $baseline = Get-Content "$root\snapshots\stable.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $reference = Get-RuleMap $baseline

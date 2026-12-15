@@ -6,5 +6,5 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (!$Path) { $Path = Join-Path $PSScriptRoot 'snapshots\stable.json' }
+if (!$Path) { $Path = Join-Path (Split-Path -Parent $PSScriptRoot) 'snapshots\stable.json' }
 & "$PSScriptRoot\apply.ps1" -Snapshot $Path -Check:$Check

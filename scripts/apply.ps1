@@ -8,7 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\scripts\Profiles.ps1"
+. "$PSScriptRoot\lib\Profiles.ps1"
 if (![Environment]::Is64BitProcess) { throw 'Run a 64-bit PowerShell session.' }
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
 if ($UserSid -and $UserSid -ne $identity.User.Value) { throw 'Use the same Windows account for elevation.' }
