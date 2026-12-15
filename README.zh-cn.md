@@ -17,6 +17,8 @@
 
 ![蓝色暮光桌面下方，应用栏和状态栏并排居中](assets/desktop.png)
 
+预览中的壁纸和应用图标归各自的创作者所有。
+
 ## 安装
 
 克隆或下载仓库后，在根目录（包含 `scripts` 和 `tokens.json` 的文件夹）打开 64 位 PowerShell。用日常登录的 Windows 账户执行以下命令，并确认管理员授权。
@@ -43,4 +45,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 
 在 `~/.soppy/windows/tokens.json` 中调整图标大小、间距、圆角和悬停透明度，再运行安装命令即可应用。
 
-项目代码采用 [MIT 许可证](LICENSE)。预览中的壁纸和应用图标归各自的创作者所有。
+## 许可证
+
+[MIT](https://github.com/soppylzz/soppy-windows/blob/main/LICENSE)。

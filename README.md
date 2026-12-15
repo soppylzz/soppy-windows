@@ -17,6 +17,8 @@ A floating Windows 11 taskbar built on [DockLike](https://github.com/ramensoftwa
 
 ![The dock and system tray over a blue desktop at sunset](assets/desktop.png)
 
+The wallpaper and app icons in the preview belong to their respective creators.
+
 ## Install
 
 Clone or download the repository, then open 64-bit PowerShell in its root (the folder containing `scripts` and `tokens.json`). Run this from your usual Windows account and accept the administrator prompt.
@@ -43,4 +45,6 @@ The first install copies `theme.json`, `tokens.json` and `modules/` to `~/.soppy
 
 Edit `~/.soppy/windows/tokens.json` for icon size, spacing, corners and hover opacity. Run the install command again to apply your changes.
 
-[MIT](LICENSE) covers the project code. The wallpaper and app icons in the preview belong to their respective creators.
+## License
+
+[MIT](https://github.com/soppylzz/soppy-windows/blob/main/LICENSE).
